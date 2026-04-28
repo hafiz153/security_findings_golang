@@ -1,0 +1,69 @@
+# BE-001: SQL/NoSQL Injection
+- id: BE-001
+  scanner: backend
+  title: SQL/NoSQL Injection
+  severity: critical
+  confidence: high
+  category: injection
+  cwe_id: CWE-89
+  owasp: "A03:2021"
+  description: >
+    Detects SQL injection and NoSQL injection vulnerabilities caused by 
+    string concatenation or unsanitized user input in database queries.
+  pattern:
+    type: ast_match
+    node_type: AssignmentStmt
+    constraints:
+      right.type: CallExpr
+      right.fun.sel: Query|Find|Insert|Update|Delete
+  remediation: >
+    Use parameterized queries or prepared statements instead of string concatenation.
+    For MongoDB, use bson.M with trusted input or ORM validation.
+  references:
+    - https://cheatsheets.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html
+
+# BE-002: Command Injection
+- id: BE-002
+  scanner: backend
+  title: Command Injection
+  severity: high
+  confidence: high
+  category: command-injection
+  cwe_id: CWE-78
+  owasp: "A03:2021"
+  description: >
+    Detects command injection vulnerabilities where user-controlled input 
+    is passed to exec.Command or similar functions without validation.
+  pattern:
+    type: ast_match
+    node_type: CallExpr
+    constraints:
+      fun.sel: exec.Command|exec.CommandContext
+  remediation: >
+    Validate and sanitize all user input before passing to exec.Command.
+    Use allowlists for commands and arguments when possible.
+  references:
+    - https://cheatsheets.owasp.org/cheatsheets/OS_Command_Injection_Cheat_Sheet.html
+
+# BE-003: Path Traversal
+- id: BE-003
+  scanner: backend
+  title: Path Traversal
+  severity: high
+  confidence: high
+  category: path-traversal
+  cwe_id: CWE-22
+  owasp: "A01:2021"
+  description: >
+    Detects path traversal vulnerabilities where user input is used in 
+    file operations without proper sanitization.
+  pattern:
+    type: ast_match
+    node_type: CallExpr
+    constraints:
+      fun.sel: Open|Create|MkdirAll|RemoveAll
+  remediation: >
+    Use filepath.Clean() and validate that the resulting path is within allowed directories.
+    Consider using a whitelist approach for allowed paths.
+  references:
+    - https://cheatsheets.owasp.org/cheatsheets/Path_Traversal_Cheat_Sheet.html

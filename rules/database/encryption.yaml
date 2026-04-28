@@ -1,0 +1,78 @@
+---
+- id: "DB-004"
+  scanner: "database"
+  title: "Encryption at Rest Not Enabled"
+  severity: "high"
+  confidence: "high"
+  category: "encryption-missing"
+  cwe_id: "CWE-311"
+  owasp: "A02:2021"
+  description: "Detects when MongoDB WiredTiger encryption is not configured."
+  pattern:
+    type: "config_check"
+    value: "security.encryptionKeyFile"
+  remediation: "Enable encryption at rest by configuring security.encryptionKeyFile in mongod.conf."
+  references:
+    - "https://docs.mongodb.com/manual/core/security-encryption-at-rest/"
+
+- id: "DB-008"
+  scanner: "database"
+  title: "Audit Logging Disabled"
+  severity: "medium"
+  confidence: "high"
+  category: "audit-disabled"
+  cwe_id: "CWE-778"
+  owasp: "A09:2021"
+  description: "Detects when MongoDB audit logging is not configured."
+  pattern:
+    type: "config_check"
+    value: "auditLog"
+  remediation: "Enable audit logging by configuring the auditLog section in mongod.conf to track security-relevant events."
+  references:
+    - "https://docs.mongodb.com/manual/core/auditing/"
+
+- id: "DB-010"
+  scanner: "database"
+  title: "Missing Index on Auth Fields"
+  severity: "low"
+  confidence: "medium"
+  category: "missing-index"
+  cwe_id: "CWE-521"
+  owasp: "A01:2021"
+  description: "Detects when frequently queried authentication-related fields lack proper indexes."
+  pattern:
+    type: "live_query"
+    value: "listIndexes"
+  remediation: "Create indexes on fields like username, email in user collections to improve performance and prevent DoS."
+  references:
+    - "https://docs.mongodb.com/manual/indexes/"
+
+- id: "DB-011"
+  scanner: "database"
+  title: "Unencrypted Backups"
+  severity: "medium"
+  confidence: "medium"
+  category: "unencrypted-backup"
+  cwe_id: "CWE-311"
+  description: "Detects when MongoDB backup configurations do not use encryption."
+  pattern:
+    type: "config_check"
+    value: "backup"
+  remediation: "Ensure all backups are encrypted using strong encryption before storing or transferring them."
+  references:
+    - "https://docs.mongodb.com/manual/core/backups/"
+
+- id: "DB-012"
+  scanner: "database"
+  title: "Outdated MongoDB Version"
+  severity: "medium"
+  confidence: "high"
+  category: "outdated-version"
+  cwe_id: "CWE-1035"
+  description: "Detects when the running MongoDB version has known CVEs."
+  pattern:
+    type: "live_query"
+    value: "buildInfo"
+  remediation: "Regularly update MongoDB to the latest stable version and apply security patches promptly."
+  references:
+    - "https://docs.mongodb.com/manual/release-notes/"

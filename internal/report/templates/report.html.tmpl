@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SecScan Report - {{.Scan.ScanID}}</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 20px; background: #f5f5f5; }
+        .container { max-width: 1200px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        h1 { color: #333; border-bottom: 2px solid #4CAF50; padding-bottom: 10px; }
+        h2 { color: #555; margin-top: 30px; }
+        .summary { display: flex; gap: 15px; margin: 20px 0; flex-wrap: wrap; }
+        .summary-card { flex: 1; min-width: 150px; padding: 15px; border-radius: 8px; color: white; text-align: center; }
+        .summary-card.critical { background: #d32f2f; }
+        .summary-card.high { background: #f57c00; }
+        .summary-card.medium { background: #fbc02d; }
+        .summary-card.low { background: #689f38; }
+        .summary-card.info { background: #1976d2; }
+        .summary-card h3 { margin: 0; font-size: 14px; opacity: 0.9; }
+        .summary-card .count { font-size: 32px; font-weight: bold; margin: 10px 0; }
+        .filter-bar { margin: 20px 0; padding: 10px; background: #fafafa; border-radius: 4px; }
+        .filter-bar button { margin: 5px; padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; background: #e0e0e0; }
+        .filter-bar button.active { background: #4CAF50; color: white; }
+        .finding { border: 1px solid #ddd; padding: 15px; margin: 10px 0; border-radius: 4px; }
+        .finding.critical { border-left: 4px solid #d32f2f; }
+        .finding.high { border-left: 4px solid #f57c00; }
+        .finding.medium { border-left: 4px solid #fbc02d; }
+        .finding.low { border-left: 4px solid #689f38; }
+        .finding.info { border-left: 4px solid #1976d2; }
+        .severity-badge { display: inline-block; padding: 2px 8px; border-radius: 3px; color: white; font-size: 12px; font-weight: bold; }
+        .severity-badge.critical { background: #d32f2f; }
+        .severity-badge.high { background: #f57c00; }
+        .severity-badge.medium { background: #fbc02d; }
+        .severity-badge.low { background: #689f38; }
+        .severity-badge.info { background: #1976d2; }
+        .finding h3 { margin: 0 0 10px 0; }
+        .finding-meta { color: #666; font-size: 14px; margin: 5px 0; }
+        .finding-meta strong { color: #333; }
+        .snippet { background: #f5f5f5; padding: 10px; border-radius: 4px; font-family: monospace; font-size: 13px; overflow-x: auto; }
+        .remediation { background: #e8f5e9; padding: 10px; border-radius: 4px; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔒 SecScan Security Report</h1>
+        <p><strong>Scan ID:</strong> {{.Scan.ScanID}}</p>
+        <p><strong>Status:</strong> {{.Scan.Status}}</p>
+        <p><strong>Duration:</strong> {{.Scan.DurationMs}} ms</p>
+        <p><strong>Scanner Version:</strong> {{.Scan.ScannerVersion}}</p>
+        
+        <h2>Summary</h2>
+        <div class="summary">
+            <div class="summary-card critical">
+                <h3>CRITICAL</h3>
+                <div class="count">{{.Scan.Summary.Critical}}</div>
+            </div>
+            <div class="summary-card high">
+                <h3>HIGH</h3>
+                <div class="count">{{.Scan.Summary.High}}</div>
+            </div>
+            <div class="summary-card medium">
+                <h3>MEDIUM</h3>
+                <div class="count">{{.Scan.Summary.Medium}}</div>
+            </div>
+            <div class="summary-card low">
+                <h3>LOW</h3>
+                <div class="count">{{.Scan.Summary.Low}}</div>
+            </div>
+            <div class="summary-card info">
+                <h3>INFO</h3>
+                <div class="count">{{.Scan.Summary.Info}}</div>
+            </div>
+        </div>
+        
+        <div class="filter-bar">
+            <button onclick="filterFindings('all')" class="active">All ({{len .Findings}})</button>
+            <button onclick="filterFindings('critical')">Critical</button>
+            <button onclick="filterFindings('high')">High</button>
+            <button onclick="filterFindings('medium')">Medium</button>
+            <button onclick="filterFindings('low')">Low</button>
+            <button onclick="filterFindings('info')">Info</button>
+        </div>
+        
+        <h2>Findings</h2>
+        {{range .Findings}}
+        <div class="finding {{.Severity}}" data-severity="{{.Severity}}">
+            <h3>{{.Title}} <span class="severity-badge {{.Severity}}">{{.Severity}}</span></h3>
+            <div class="finding-meta">
+                <strong>Rule ID:</strong> {{.RuleID}} | 
+                <strong>Scanner:</strong> {{.Scanner}} | 
+                <strong>Location:</strong> {{.Location.File}}:{{.Location.StartLine}}
+                {{if .Location.Snippet}}<br><strong>Snippet:</strong> <div class="snippet">{{.Location.Snippet}}</div>{{end}}
+            </div>
+            <p>{{.Description}}</p>
+            {{if .Remediation.Description}}
+            <div class="remediation">
+                <strong>🔧 Remediation:</strong> {{.Remediation.Description}}
+                {{if .Remediation.ReferenceURLs}}
+                <br><strong>References:</strong>
+                {{range .Remediation.ReferenceURLs}}
+                <a href="{{.}}" target="_blank">{{.}}</a>
+                {{end}}
+                {{end}}
+            </div>
+            {{end}}
+            {{if .CWEID}}<p><strong>CWE:</strong> {{.CWEID}}</p>{{end}}
+            {{if .OWASPCategory}}<p><strong>OWASP:</strong> {{.OWASPCategory}}</p>{{end}}
+        </div>
+        {{else}}
+        <p>No findings to display.</p>
+        {{end}}
+    </div>
+    
+    <script>
+        function filterFindings(severity) {
+            const findings = document.querySelectorAll('.finding');
+            const buttons = document.querySelectorAll('.filter-bar button');
+            
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            findings.forEach(finding => {
+                if (severity === 'all' || finding.dataset.severity === severity) {
+                    finding.style.display = 'block';
+                } else {
+                    finding.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</body>
+</html>

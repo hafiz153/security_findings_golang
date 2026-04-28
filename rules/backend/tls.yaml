@@ -1,0 +1,81 @@
+# BE-005: Hardcoded Credentials in Code
+- id: BE-005
+  scanner: backend
+  title: Hardcoded Credentials in Code
+  severity: critical
+  confidence: high
+  category: secret
+  cwe_id: CWE-798
+  owasp: "A07:2021"
+  description: >
+    Detects hardcoded passwords, API keys, tokens in Go source code.
+  pattern:
+    type: regex
+    value: "(password|passwd|secret|token|api[_-]?key)\\s*[:=]\\s*[\"'`][^\"'`]{8,}[\"'`]"
+  remediation: >
+    Never commit credentials to source code. Use environment variables, 
+    config files (excluded from git), or a secrets management system.
+  references:
+    - https://cheatsheets.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html
+
+# BE-005: Hardcoded Credentials in .env
+- id: BE-005
+  scanner: backend
+  title: Hardcoded Credentials in Config Files
+  severity: high
+  confidence: high
+  category: secret
+  cwe_id: CWE-798
+  owasp: "A07:2021"
+  description: >
+    Detects hardcoded passwords and keys in .env and config files.
+  pattern:
+    type: config_check
+    value: "DB_PASSWORD|API_SECRET|JWT_SECRET"
+  remediation: >
+    Use environment variables or a secrets management system for sensitive config values.
+    Ensure .env files are in .gitignore.
+
+# BE-006: Insecure TLS (InsecureSkipVerify)
+- id: BE-006
+  scanner: backend
+  title: TLS InsecureSkipVerify
+  severity: high
+  confidence: high
+  category: tls
+  cwe_id: CWE-319
+  owasp: "A02:2021"
+  description: >
+    Detects TLS configurations where InsecureSkipVerify is set to true, 
+    which disables certificate validation.
+  pattern:
+    type: ast_match
+    node_type: CompositeLit
+    constraints:
+      type.sel: tls.Config
+      fields.InsecureSkipVerify: true
+  remediation: >
+    Never set InsecureSkipVerify to true in production. 
+    Use proper certificate validation and trusted CA certificates.
+  references:
+    - https://golang.org/pkg/crypto/tls/#Config
+
+# BE-006: TLS Version Below 1.2
+- id: BE-006
+  scanner: backend
+  title: TLS Version Below 1.2
+  severity: medium
+  confidence: high
+  category: tls
+  cwe_id: CWE-326
+  owasp: "A02:2021"
+  description: >
+    Detects TLS configurations using versions below TLS 1.2, which are considered insecure.
+  pattern:
+    type: ast_match
+    node_type: CompositeLit
+    constraints:
+      type.sel: tls.Config
+      fields.MinVersion: VersionTLS10|VersionTLS11
+  remediation: >
+    Set MinVersion to tls.VersionTLS12 or higher (preferably tls.VersionTLS13).

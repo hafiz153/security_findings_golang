@@ -1,0 +1,48 @@
+---
+- id: "DB-001"
+  scanner: "database"
+  title: "MongoDB Authentication Disabled"
+  severity: "critical"
+  confidence: "high"
+  category: "auth-disabled"
+  cwe_id: "CWE-287"
+  owasp: "A07:2021"
+  description: "Detects when MongoDB is running without authentication enabled (--auth flag or authorization: enabled config)."
+  pattern:
+    type: "live_query"
+    value: "getCmdLineOpts"
+  remediation: "Enable authentication by starting MongoDB with --auth flag or setting security.authorization: enabled in mongod.conf."
+  references:
+    - "https://docs.mongodb.com/manual/core/authentication/"
+
+- id: "DB-002"
+  scanner: "database"
+  title: "Default or Weak Credentials"
+  severity: "critical"
+  confidence: "medium"
+  category: "weak-credentials"
+  cwe_id: "CWE-521"
+  owasp: "A07:2021"
+  description: "Detects default admin accounts or weak passwords in MongoDB users."
+  pattern:
+    type: "live_query"
+    value: "usersInfo"
+  remediation: "Remove default accounts and ensure all users have strong passwords. Use password policies and consider using X.509 certificates."
+  references:
+    - "https://docs.mongodb.com/manual/core/security-users/"
+
+- id: "DB-003"
+  scanner: "database"
+  title: "Excessive Privileges"
+  severity: "high"
+  confidence: "high"
+  category: "excessive-privileges"
+  cwe_id: "CWE-266"
+  owasp: "A01:2021"
+  description: "Detects MongoDB users with excessive privileges such as 'root' or 'dbAdmin' on all databases."
+  pattern:
+    type: "live_query"
+    value: "usersInfo"
+  remediation: "Follow principle of least privilege. Create roles with minimal permissions needed for each user's function."
+  references:
+    - "https://docs.mongodb.com/manual/core/security-built-in-roles/"

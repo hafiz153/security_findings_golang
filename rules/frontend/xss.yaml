@@ -1,0 +1,61 @@
+# FE-001: innerHTML XSS
+- id: FE-001
+  scanner: frontend
+  title: innerHTML XSS
+  severity: high
+  confidence: medium
+  category: xss
+  cwe_id: CWE-79
+  owasp: "A03:2021"
+  description: >
+    Detects assignments to innerHTML that may include unsanitized user input.
+  pattern:
+    type: ast_match
+    node_type: AssignmentExpression
+    constraints:
+      - left.type: MemberExpression
+      - left.property.name: innerHTML
+  remediation: |
+    Replace innerHTML with textContent, or sanitize using DOMPurify:
+      import DOMPurify from 'dompurify';
+      el.innerHTML = DOMPurify.sanitize(userInput);
+  references:
+    - https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html
+
+# FE-001 alternative: React dangerouslySetInnerHTML
+- id: FE-001
+  scanner: frontend
+  title: dangerouslySetInnerHTML XSS
+  severity: high
+  confidence: high
+  category: xss
+  cwe_id: CWE-79
+  owasp: "A03:2021"
+  description: >
+    Detects use of React's dangerouslySetInnerHTML with potentially unsanitized input.
+  pattern:
+    type: ast_match
+    node_type: JSXAttribute
+    constraints:
+      - name.name: dangerouslySetInnerHTML
+  remediation: |
+    Use safer alternatives or sanitize HTML before passing to dangerouslySetInnerHTML.
+  references:
+    - https://reactjs.org/docs/dom-elements.html#dangerouslysetinnerhtml
+
+# FE-001 alternative: document.write
+- id: FE-001
+  scanner: frontend
+  title: document.write XSS
+  severity: high
+  confidence: medium
+  category: xss
+  cwe_id: CWE-79
+  owasp: "A03:2021"
+  description: >
+    Detects use of document.write() which can lead to XSS if user input is passed.
+  pattern:
+    type: regex
+    value: "document\\.write\\s*\\(.*\\)"
+  remediation: |
+    Avoid document.write(). Use safer DOM manipulation methods like createElement() and appendChild().

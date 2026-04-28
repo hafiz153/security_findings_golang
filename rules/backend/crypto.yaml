@@ -1,0 +1,56 @@
+# BE-004: Insecure Crypto (MD5, SHA1)
+- id: BE-004
+  scanner: backend
+  title: Insecure Cryptographic Hash
+  severity: high
+  confidence: high
+  category: crypto
+  cwe_id: CWE-327
+  owasp: "A02:2021"
+  description: >
+    Detects usage of insecure cryptographic hash functions (MD5, SHA1) 
+    for security-sensitive operations.
+  pattern:
+    type: regex
+    value: "crypto/md5|crypto/sha1"
+  remediation: >
+    Use SHA-256 or SHA-512 instead of MD5 or SHA1 for security purposes.
+    For passwords, use bcrypt, scrypt, or Argon2.
+  references:
+    - https://cheatsheets.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html
+
+# BE-004: Weak Key Sizes
+- id: BE-004
+  scanner: backend
+  title: Weak Cryptographic Key Size
+  severity: medium
+  confidence: high
+  category: crypto
+  cwe_id: CWE-326
+  owasp: "A02:2021"
+  description: >
+    Detects usage of weak key sizes (RSA < 2048, EC < 256) for cryptographic operations.
+  pattern:
+    type: regex
+    value: "rsa\\.GenerateKey.*, (512|1024)|ecdsa\\.GenerateKey.*, (160|192)"
+  remediation: >
+    Use RSA keys of at least 2048 bits, or EC keys of at least 256 bits.
+    For new systems, consider Ed25519 for signatures.
+
+# BE-004: ECB Mode
+- id: BE-004
+  scanner: backend
+  title: ECB Block Cipher Mode
+  severity: medium
+  confidence: high
+  category: crypto
+  cwe_id: CWE-327
+  owasp: "A02:2021"
+  description: >
+    Detects usage of ECB (Electronic Codebook) mode for block ciphers, 
+    which is insecure for most purposes.
+  pattern:
+    type: regex
+    value: "cipher\\.NewECB"
+  remediation: >
+    Use secure modes like CBC with random IV, GCM, or ChaCha20-Poly1305.

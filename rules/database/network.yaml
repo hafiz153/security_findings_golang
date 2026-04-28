@@ -1,0 +1,48 @@
+---
+- id: "DB-005"
+  scanner: "database"
+  title: "TLS/SSL Not Enforced"
+  severity: "high"
+  confidence: "high"
+  category: "tls-missing"
+  cwe_id: "CWE-319"
+  owasp: "A02:2021"
+  description: "Detects when MongoDB connections are not enforced with TLS/SSL."
+  pattern:
+    type: "live_query"
+    value: "getCmdLineOpts"
+  remediation: "Enable TLS by configuring net.tls.mode: requireTLS and providing certificate and key files in mongod.conf."
+  references:
+    - "https://docs.mongodb.com/manual/core/security-transport-encryption/"
+
+- id: "DB-006"
+  scanner: "database"
+  title: "Network Exposure (Bound to 0.0.0.0)"
+  severity: "medium"
+  confidence: "high"
+  category: "network-exposure"
+  cwe_id: "CWE-1327"
+  owasp: "A01:2021"
+  description: "Detects when MongoDB is bound to 0.0.0.0 without IP whitelist."
+  pattern:
+    type: "config_check"
+    value: "net.bindIp = 0.0.0.0"
+  remediation: "Bind MongoDB to specific IP addresses and use firewall rules to restrict access to trusted IPs only."
+  references:
+    - "https://docs.mongodb.com/manual/core/security-network/"
+
+- id: "DB-009"
+  scanner: "database"
+  title: "Server-Side JavaScript Enabled"
+  severity: "medium"
+  confidence: "high"
+  category: "scripting-enabled"
+  cwe_id: "CWE-95"
+  owasp: "A03:2021"
+  description: "Detects when MongoDB server-side JavaScript execution is enabled (javascriptEnabled: true)."
+  pattern:
+    type: "config_check"
+    value: "security.javascriptEnabled = true"
+  remediation: "Disable JavaScript execution unless absolutely required by setting security.javascriptEnabled: false in mongod.conf."
+  references:
+    - "https://docs.mongodb.com/manual/reference/configuration-options/#security.javascriptEnabled"

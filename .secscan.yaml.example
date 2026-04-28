@@ -1,0 +1,56 @@
+# SecScan Configuration File
+# Copy this file to .secscan.yaml and modify as needed
+
+# MongoDB Configuration
+mongo:
+  uri: "mongodb://localhost:27017"
+  database: "secscan"
+
+# Scan Configuration
+scan:
+  profile: "default"  # default, strict, quick
+  exclude:
+    - "vendor/"
+    - "node_modules/"
+    - "*.test.*"
+    - "**/__tests__/**"
+  severity_threshold: "low"  # critical, high, medium, low, info
+  max_concurrent: 8
+  timeout: "10m"
+
+# Frontend Scanner Configuration
+frontend:
+  enabled: true
+  extensions: [".js", ".ts", ".jsx", ".tsx", ".html", ".vue", ".svelte"]
+  framework: "auto"  # react, angular, vue, svelte, auto
+
+# Backend Scanner Configuration
+backend:
+  enabled: true
+  go_module_path: "./go.mod"
+
+# Database Scanner Configuration
+database:
+  enabled: true
+  connection_uri: "mongodb://localhost:27017"
+  check_live: true  # Set to false to skip live connection audit
+  config_path: ""  # Path to mongod.conf (optional)
+
+# Reporting Configuration
+reporting:
+  default_format: "json"  # json, html, sarif
+  output_dir: "./secscan-reports"
+
+# REST API Server Configuration
+server:
+  port: 8080
+  host: "localhost"
+  auth:
+    enabled: false  # Set to true to enable JWT authentication
+    jwt_secret: "${SECSCAN_JWT_SECRET}"  # Use environment variable
+    token_expiry: "24h"
+  cors:
+    allowed_origins: ["http://localhost:3000"]
+    allowed_methods: ["GET", "POST", "PUT", "DELETE"]
+  rate_limit:
+    requests_per_minute: 60

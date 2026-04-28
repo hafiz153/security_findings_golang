@@ -1,0 +1,90 @@
+# FE-006: Eval Usage
+- id: FE-006
+  scanner: frontend
+  title: Eval Usage
+  severity: high
+  confidence: high
+  category: eval-usage
+  cwe_id: CWE-95
+  owasp: "A03:2021"
+  description: >
+    Detects usage of eval(), new Function(), and setTimeout/setInterval with string arguments.
+  pattern:
+    type: regex
+    value: "\\beval\\s*\\(|new\\s+Function\\s*\\(|setTimeout\\s*\\(\\s*['\"]|setInterval\\s*\\(\\s*['\"]"
+  remediation: |
+    Avoid eval() and new Function(). Use safe alternatives like JSON.parse() or direct function calls.
+  references:
+    - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/eval
+
+# FE-007: Prototype Pollution
+- id: FE-007
+  scanner: frontend
+  title: Prototype Pollution
+  severity: medium
+  confidence: medium
+  category: prototype-pollution
+  cwe_id: CWE-1321
+  owasp: "A08:2021"
+  description: >
+    Detects unsafe deep merge operations or direct __proto__ access that could lead to prototype pollution.
+  pattern:
+    type: regex
+    value: "(__proto__|constructor\\.prototype)|\\.merge\\s*\\(.*deep"
+  remediation: |
+    Use safe object merging utilities that prevent prototype pollution, or validate inputs.
+  references:
+    - https://github.com/HoLyVietAhn/prototype-pollution-note
+
+# FE-008: Open Redirects
+- id: FE-008
+  scanner: frontend
+  title: Open Redirect
+  severity: medium
+  confidence: medium
+  category: open-redirect
+  cwe_id: CWE-601
+  owasp: "A01:2021"
+  description: >
+    Detects unvalidated window.location assignments from user input that could lead to open redirects.
+  pattern:
+    type: regex
+    value: "window\\.location\\s*=\\s*[^'\" ]"
+  remediation: |
+    Validate and whitelist redirect URLs before assigning to window.location.
+
+# FE-009: Insecure Iframe
+- id: FE-009
+  scanner: frontend
+  title: Insecure Iframe
+  severity: low
+  confidence: high
+  category: insecure-iframe
+  cwe_id: CWE-1021
+  owasp: "A05:2021"
+  description: >
+    Detects iframes missing sandbox attribute or with overly permissive allow attributes.
+  pattern:
+    type: regex
+    value: "<iframe(?!.*sandbox)[^>]*>"
+  remediation: |
+    Always add a sandbox attribute to iframes with minimal permissions needed.
+
+# FE-010: Missing Security Headers
+- id: FE-010
+  scanner: frontend
+  title: Missing Security Headers
+  severity: medium
+  confidence: high
+  category: missing-headers
+  cwe_id: CWE-1021
+  owasp: "A05:2021"
+  description: >
+    Detects missing security headers like X-Frame-Options and X-Content-Type-Options in meta tags.
+  pattern:
+    type: regex
+    value: "<meta\\s[^>]*(Content-Security-Policy|X-Frame-Options|X-Content-Type-Options)[^>]*>"
+  remediation: |
+    Add proper security headers via HTTP headers (preferred) or meta tags.
+  references:
+    - https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html

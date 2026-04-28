@@ -1,0 +1,126 @@
+name: Security Scan
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  security-scan:
+    runs-on: ubuntu-latest
+    
+    services:
+      mongodb:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --eval 'db.adminCommand({ping: 1})'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+          cache: true
+      
+      - name: Install dependencies
+        run: go mod download
+      
+      - name: Run unit tests
+        run: go test -race -coverprofile=coverage.out ./...
+        env:
+          MONGO_URI: mongodb://localhost:27017
+      
+      - name: Check test coverage
+        run: |
+          go tool cover -func=coverage.out
+          COVERAGE=$(go tool cover -func=coverage.out | grep total | awk '{print $3}' | sed 's/%//')
+          echo "Test coverage: $COVERAGE%"
+          if [ "${COVERAGE%.*}" -lt 80 ]; then
+            echo "Test coverage is below 80%"
+            exit 1
+          fi
+      
+      - name: Build binary
+        run: go build -o secscan ./cmd/secscan
+      
+      - name: Run SecScan
+        run: |
+          ./secscan scan --path . --profile quick --mongo-uri mongodb://localhost:27017
+        env:
+          MONGO_URI: mongodb://localhost:27017
+      
+      - name: Generate SARIF report
+        run: |
+          ./secscan report generate --format sarif --output results.sarif --scan-id $(./secscan history --limit 1 --json | jq -r '.[0].scan_id')
+      
+      - name: Upload SARIF to GitHub Code Scanning
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: results.sarif
+        if: always()
+      
+      - name: Generate HTML report
+        run: |
+          ./secscan report generate --format html --output scan-report.html
+        if: always()
+      
+      - name: Upload HTML report as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-scan-report
+          path: scan-report.html
+        if: always()
+  
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+      
+      - name: Run golangci-lint
+        uses: golangci/golangci-lint-action@v3
+        with:
+          version: latest
+          args: --timeout 5m
+  
+  build-cross-platform:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        goos: [linux, windows, darwin]
+        goarch: [amd64, arm64]
+        exclude:
+          - goos: windows
+            goarch: arm64
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+      
+      - name: Build binary
+        run: |
+          GOOS=${{ matrix.goos }} GOARCH=${{ matrix.goarch }} go build -o secscan-${{ matrix.goos }}-${{ matrix.goarch }} ./cmd/secscan
+      
+      - name: Upload binary as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: secscan-${{ matrix.goos }}-${{ matrix.goarch }}
+          path: secscan-*

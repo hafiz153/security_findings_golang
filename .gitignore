@@ -1,0 +1,43 @@
+# Binaries
+bin/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Go
+*.o
+*.a
+*.test
+*.out
+go.work
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+nul
+
+# Dependencies
+vendor/
+
+# Environment
+.env
+.env.local
+.secscan.yaml
+
+# Logs
+*.log
+coverage.out
+coverage.html
+
+# Temp
+tmp/
+temp/
