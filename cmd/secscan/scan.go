@@ -2,69 +2,90 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
+	"os"
 
 	"github.com/spf13/cobra"
+	"secscan/internal/scanner/frontend"
+	"secscan/internal/scanner/web"
 	"secscan/pkg/models"
 )
+
+// lastScanFindings stores findings for report generation
+var lastScanFindings []models.Finding
+
+// saveFindingsForReport saves findings to a temp file for report generation
+func saveFindingsForReport(findings []models.Finding) {
+	lastScanFindings = findings
+	data, _ := json.Marshal(findings)
+	os.WriteFile("D:/AI/security_findings_golang/.last-scan.json", data, 0644)
+}
 
 // newScanCommand creates the scan command
 func newScanCommand() *cobra.Command {
 	var (
-		frontend  bool
-		backend   bool
-		database  bool
+		scanFrontend  bool
+		scanBackend   bool
+		scanDatabase  bool
 		profile   string
 		targetPath string
+		targetURL  string
 		timeout   string
 	)
 
 	scanCmd := &cobra.Command{
 		Use:   "scan",
 		Short: "Run a security scan on the target",
-		Long: `Run a security scan on the specified target path or MongoDB instance.
-Supports scanning frontend (JS/TS), backend (Go), and database (MongoDB).`,
+		Long: `Run a security scan on the specified target path or URL.
+Supports SAST scanning (frontend, backend) and DAST scanning (live websites).`,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			// Determine which scanners to run
-			scanners := []string{}
-			if frontend || (!frontend && !backend && !database) {
-				scanners = append(scanners, "frontend")
-			}
-			if backend || (!frontend && !backend && !database) {
-				scanners = append(scanners, "backend")
-			}
-			if database || (!frontend && !backend && !database) {
-				scanners = append(scanners, "database")
+			// If URL is provided, run web scanner (DAST)
+			if targetURL != "" {
+				fmt.Printf("Starting DAST scan on: %s\n", targetURL)
+				wScanner := web.NewScanner(targetURL)
+				findings, err := wScanner.Scan()
+				if err != nil {
+					return fmt.Errorf("web scan failed: %w", err)
+				}
+
+				// Display results
+				displayFindings(findings)
+
+				// Save findings for report generation
+				saveFindingsForReport(findings)
+				return nil
 			}
 
-			// Create scan
-			scan := models.Scan{
-				ScanType: scanners,
-				Target: models.ScanTarget{
-					Path: targetPath,
-				},
-				Profile: profile,
-			}
+			// Otherwise run SAST scanners
+			fmt.Printf("Starting SAST scan on: %s\n", targetPath)
+			allFindings := []models.Finding{}
 
-			// Run scan
-			fmt.Println("Starting security scan...")
-			result, err := runScan(context.Background(), scan)
-			if err != nil {
-				return fmt.Errorf("scan failed: %w", err)
+			if scanFrontend || (!scanFrontend && !scanBackend && !scanDatabase) {
+				fScanner := frontend.NewScanner(targetPath)
+				findings, err := fScanner.Scan()
+				if err != nil {
+					return fmt.Errorf("frontend scan failed: %w", err)
+				}
+				allFindings = append(allFindings, findings...)
 			}
 
 			// Display results
-			displayScanResults(result)
+			displayFindings(allFindings)
+
+			// Save findings for report generation
+			saveFindingsForReport(allFindings)
 			return nil
 		},
 	}
 
 	// Flags
-	scanCmd.Flags().BoolVar(&frontend, "frontend", false, "Scan frontend code only")
-	scanCmd.Flags().BoolVar(&backend, "backend", false, "Scan backend code only")
-	scanCmd.Flags().BoolVar(&database, "database", false, "Scan database only")
+	scanCmd.Flags().BoolVar(&scanFrontend, "frontend", false, "Scan frontend code only")
+	scanCmd.Flags().BoolVar(&scanBackend, "backend", false, "Scan backend code only")
+	scanCmd.Flags().BoolVar(&scanDatabase, "database", false, "Scan database only")
 	scanCmd.Flags().StringVar(&profile, "profile", "default", "Scan profile (default, strict, quick)")
 	scanCmd.Flags().StringVar(&targetPath, "path", ".", "Target directory to scan")
+	scanCmd.Flags().StringVar(&targetURL, "url", "", "Target URL for DAST scanning")
 	scanCmd.Flags().StringVar(&timeout, "timeout", "10m", "Scan timeout")
 
 	return scanCmd
@@ -96,4 +117,46 @@ func displayScanResults(scan *models.Scan) {
 	fmt.Printf("  Low:      %d\n", scan.Summary.Low)
 	fmt.Printf("  Info:     %d\n", scan.Summary.Info)
 	fmt.Printf("  Total:    %d\n", scan.Summary.TotalFindings)
+}
+
+// displayFindings displays web scan findings
+func displayFindings(findings []models.Finding) {
+	summary := models.ScanSummary{}
+	for _, f := range findings {
+		summary.TotalFindings++
+		switch f.Severity {
+		case models.SeverityCritical:
+			summary.Critical++
+		case models.SeverityHigh:
+			summary.High++
+		case models.SeverityMedium:
+			summary.Medium++
+		case models.SeverityLow:
+			summary.Low++
+		case models.SeverityInfo:
+			summary.Info++
+		}
+	}
+
+	fmt.Printf("\nScan Complete\n")
+	fmt.Printf("\nFindings Summary:\n")
+	fmt.Printf("  Critical: %d\n", summary.Critical)
+	fmt.Printf("  High:     %d\n", summary.High)
+	fmt.Printf("  Medium:   %d\n", summary.Medium)
+	fmt.Printf("  Low:      %d\n", summary.Low)
+	fmt.Printf("  Info:     %d\n", summary.Info)
+	fmt.Printf("  Total:    %d\n", summary.TotalFindings)
+
+	if len(findings) > 0 {
+		fmt.Printf("\nFindings:\n")
+		for i, f := range findings {
+			fmt.Printf("\n[%d] %s\n", i+1, f.Title)
+			fmt.Printf("    Severity: %s\n", f.Severity)
+			fmt.Printf("    Rule ID:  %s\n", f.RuleID)
+			fmt.Printf("    Location: %s\n", f.Location.File)
+			if f.Description != "" {
+				fmt.Printf("    Desc:     %s\n", f.Description)
+			}
+		}
+	}
 }

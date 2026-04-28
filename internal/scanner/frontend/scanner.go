@@ -1,262 +1,160 @@
 package frontend
 
 import (
-	"context"
+	"bufio"
 	"fmt"
 	"os"
+	"path/filepath"
 	"regexp"
-	"secscan/internal/findings"
-	"secscan/internal/rules"
+	"strings"
+	"time"
+
 	"secscan/pkg/models"
 )
 
-// FrontendScanner implements the Scanner interface for frontend code
-type FrontendScanner struct {
-	config    FrontendConfig
-	rules     []models.Rule
+// Scanner scans frontend code for vulnerabilities
+type Scanner struct {
+	target   string
+	findings []models.Finding
 }
 
-// FrontendConfig holds configuration for frontend scanner
-type FrontendConfig struct {
-	Enabled    bool
-	Extensions []string
-	Framework  string
-}
-
-// NewFrontendScanner creates a new FrontendScanner
-func NewFrontendScanner(config FrontendConfig, rules []models.Rule) *FrontendScanner {
-	return &FrontendScanner{
-		config: config,
-		rules:  rules,
+// NewScanner creates a new frontend scanner
+func NewScanner(target string) *Scanner {
+	return &Scanner{
+		target:   target,
+		findings: []models.Finding{},
 	}
 }
 
-// Name returns the scanner name
-func (s *FrontendScanner) Name() string {
-	return "frontend"
-}
+// Scan performs the frontend security scan
+func (s *Scanner) Scan() ([]models.Finding, error) {
+	scanID := fmt.Sprintf("scan-%d", time.Now().Unix())
 
-// Scan performs a security scan on frontend files
-func (s *FrontendScanner) Scan(ctx context.Context, target models.ScanTarget, rules []models.Rule) ([]models.Finding, error) {
-	if !s.config.Enabled {
-		return []models.Finding{}, nil
-	}
-
-	// Discover files to scan
-	files, err := s.discoverFiles(target.Path)
+	// Read and scan files
+	err := s.scanDirectory(s.target, scanID)
 	if err != nil {
-		return nil, fmt.Errorf("failed to discover files: %w", err)
+		return nil, err
 	}
 
-	// Load rules for frontend scanner
-	frontendRules := s.getEnabledRules()
-
-	var allFindings []models.Finding
-
-	// Scan each file
-	for _, file := range files {
-		select {
-		case <-ctx.Done():
-			return allFindings, ctx.Err()
-		default:
-		}
-
-		fileFindings, err := s.scanFile(ctx, file, frontendRules)
-		if err != nil {
-			// Log error but continue with other files
-			continue
-		}
-		allFindings = append(allFindings, fileFindings...)
-	}
-
-	return allFindings, nil
+	return s.findings, nil
 }
 
-// SupportedRuleTypes returns the rule types this scanner supports
-func (s *FrontendScanner) SupportedRuleTypes() []string {
-	return []string{"ast_match", "regex", "dependency"}
-}
-
-// discoverFiles finds frontend files to scan
-func (s *FrontendScanner) discoverFiles(rootPath string) ([]string, error) {
-	var files []string
-
-	err := filepath.WalkDir(rootPath, func(path string, d fs.DirEntry, err error) error {
+// scanDirectory recursively scans directories for JS/TS files
+func (s *Scanner) scanDirectory(root string, scanID string) error {
+	return filepath.Walk(root, func(path string, info os.FileInfo, err error) error {
 		if err != nil {
-			return err
+			return nil
 		}
-
-		// Skip directories
-		if d.IsDir() {
-			// Skip excluded directories
-			if s.isExcluded(path) {
-				return filepath.SkipDir
-			}
+		if info.IsDir() {
 			return nil
 		}
 
-		// Check if file extension is supported
+		// Check if JS/TS file
 		ext := strings.ToLower(filepath.Ext(path))
-		for _, supportedExt := range s.config.Extensions {
-			if ext == supportedExt {
-				files = append(files, path)
-				break
-			}
+		if ext == ".js" || ext == ".ts" || ext == ".jsx" || ext == ".tsx" {
+			s.scanFile(path, scanID)
 		}
-
 		return nil
 	})
-
-	return files, err
 }
 
-// applyRule applies a single rule to the file content
-func (s *FrontendScanner) applyRule(ctx context.Context, content []byte, rule models.Rule, filePath string) ([]models.Finding, error) {
-	switch rule.Pattern.Type {
-	case "ast_match":
-		return s.applyAstMatchRule(ctx, content, rule, filePath)
-	case "regex":
-		return s.applyRegexRule(ctx, content, rule, filePath)
-	case "dependency":
-		return s.applyDependencyRule(ctx, content, rule, filePath)
-	default:
-		return []models.Finding{}, nil
+// scanFile scans a single file for vulnerabilities
+func (s *Scanner) scanFile(filePath string, scanID string) {
+	file, err := os.Open(filePath)
+	if err != nil {
+		return
 	}
-}
+	defer file.Close()
 
-// applyAstMatchRule applies an AST match rule using tree-sitter
-func (s *FrontendScanner) applyAstMatchRule(ctx context.Context, content []byte, rule models.Rule, filePath string) ([]models.Finding, error) {
-	// Placeholder for tree-sitter AST matching
-	// In real implementation, would parse JS/TS with tree-sitter and match patterns
-	return []models.Finding{}, nil
-}
+	scanner := bufio.NewScanner(file)
+	lineNum := 0
 
-// applyDependencyRule applies a dependency rule (checks package.json for vulnerabilities)
-func (s *FrontendScanner) applyDependencyRule(ctx context.Context, content []byte, rule models.Rule, filePath string) ([]models.Finding, error) {
-	// Placeholder for dependency scanning
-	// Would parse package.json and check against advisory DB
-	return []models.Finding{}, nil
-}
-
-// getLineNumber calculates the line number from a byte offset
-func getLineNumber(content []byte, offset int) int {
-	if offset <= 0 || offset > len(content) {
-		return 1
+	// Regex patterns for vulnerabilities
+	patterns := []struct {
+		pattern  *regexp.Regexp
+		ruleID   string
+		title    string
+		severity models.Severity
+		desc     string
+	}{
+		{
+			regexp.MustCompile(`innerHTML\s*=`),
+			"FE-001", "XSS via innerHTML", models.SeverityHigh,
+			"Use of innerHTML can lead to XSS if unsanitized input is used",
+		},
+		{
+			regexp.MustCompile(`outerHTML\s*=`),
+			"FE-001B", "XSS via outerHTML", models.SeverityHigh,
+			"Use of outerHTML can lead to XSS if unsanitized input is used",
+		},
+		{
+			regexp.MustCompile(`\.html\s*\(`),
+			"FE-001C", "XSS via jQuery html()", models.SeverityHigh,
+			"jQuery html() can lead to XSS if unsanitized input is used",
+		},
+		{
+			regexp.MustCompile(`eval\s*\(`),
+			"FE-002", "Use of eval()", models.SeverityCritical,
+			"eval() can execute arbitrary code and is a security risk",
+		},
+		{
+			regexp.MustCompile(`document\.write\s*\(`),
+			"FE-002B", "Use of document.write()", models.SeverityHigh,
+			"document.write() can lead to XSS vulnerabilities",
+		},
+		{
+			regexp.MustCompile(`document\.cookie\s*=`),
+			"FE-003", "Insecure Cookie Setting", models.SeverityMedium,
+			"Cookie set without Secure or HttpOnly flags",
+		},
+		{
+			regexp.MustCompile(`password\s*===?\s*["'][^"']+["']`),
+			"FE-004", "Hardcoded Password", models.SeverityHigh,
+			"Hardcoded password detected in source code",
+		},
+		{
+			regexp.MustCompile(`(api[_]?key|secret|token)\s*[:=]\s*["'][^"']+["']`),
+			"FE-005", "Hardcoded API Key/Secret", models.SeverityCritical,
+			"Hardcoded API key or secret detected in source code",
+		},
+		{
+			regexp.MustCompile(`setTimeout\s*\(\s*["']`),
+			"FE-006", "setTimeout with string (like eval)", models.SeverityHigh,
+			"Passing a string to setTimeout evaluates it like eval()",
+		},
+		{
+			regexp.MustCompile(`javascript\s*:`),
+			"FE-007", "javascript: URI", models.SeverityHigh,
+			"javascript: URIs can lead to XSS vulnerabilities",
+		},
 	}
-	line := 1
-	for i := 0; i < offset; i++ {
-		if content[i] == '\n' {
-			line++
+
+	for scanner.Scan() {
+		lineNum++
+		line := scanner.Text()
+
+		for _, p := range patterns {
+			if p.pattern.MatchString(line) {
+				s.findings = append(s.findings, models.Finding{
+					FindingID:   fmt.Sprintf("FE-%d", len(s.findings)+1),
+					ScanID:      scanID,
+					Scanner:     "frontend",
+					RuleID:      p.ruleID,
+					Title:       p.title,
+					Description: p.desc,
+					Severity:    p.severity,
+					Confidence:  "high",
+					Category:    "security",
+					Location: models.FindingLocation{
+						File:      filePath,
+						StartLine: lineNum,
+						Snippet:   strings.TrimSpace(line),
+					},
+					Remediation: models.Remediation{
+						Description: "Review and refactor to use safer alternatives",
+					},
+				})
+			}
 		}
 	}
-	return line
-}
-
-// getSnippet extracts a code snippet around the match
-func getSnippet(content []byte, start, end int) string {
-	if start < 0 {
-		start = 0
-	}
-	if end > len(content) {
-		end = len(content)
-	}
-	snippet := string(content[start:end])
-	if len(snippet) > 100 {
-		return snippet[:100] + "..."
-	}
-	return snippet
-}
-
-// generateFindingID generates a unique ID for a finding
-func generateFindingID(ruleID, filePath string, offset int) string {
-	return fmt.Sprintf("%s-%s-%d", ruleID, filepath.Base(filePath), offset)
-}
-
-	// Find all matches
-	contentStr := string(content)
-	matches := re.FindAllStringIndex(contentStr, -1)
-
-	for _, match := range matches {
-		finding := models.Finding{
-			FindingID:   generateFindingID(rule.RuleID, filePath, match[0]),
-			RuleID:      rule.RuleID,
-			Title:       rule.Title,
-			Description: rule.Description,
-			Severity:    rule.Severity,
-			Confidence:  rule.Confidence,
-			Category:    rule.Category,
-			CWEID:       rule.CWEID,
-			Location: models.FindingLocation{
-				File:      filePath,
-				StartLine:  getLineNumber(content, match[0]),
-				EndLine:    getLineNumber(content, match[1]),
-				Snippet:   getSnippet(content, match[0], match[1]),
-			},
-			Remediation: models.Remediation{
-				Description: rule.Remediation,
-			},
-			Metadata: models.FindingMetadata{
-				Status: models.FindingStatusOpen,
-			},
-			Fingerprint: GenerateFingerprint(models.Finding{
-				RuleID: rule.RuleID,
-				Location: models.FindingLocation{File: filePath, StartLine: getLineNumber(content, match[0])},
-			}),
-		}
-		findings = append(findings, finding)
-	}
-
-	return findings, nil
-}
-
-	var findings []models.Finding
-
-	// Apply each rule
-	for _, rule := range rules {
-		ruleFindings, err := s.applyRule(ctx, content, rule, filePath)
-		if err != nil {
-			continue
-		}
-		findings = append(findings, ruleFindings...)
-	}
-
-	return findings, nil
-}
-
-// applyRule applies a single rule to the file content
-func (s *FrontendScanner) applyRule(ctx context.Context, content []byte, rule models.Rule, filePath string) ([]models.Finding, error) {
-	switch rule.Pattern.Type {
-	case "ast_match":
-		return s.applyAstMatchRule(ctx, content, rule, filePath)
-	case "regex":
-		return s.applyRegexRule(ctx, content, rule, filePath)
-	case "dependency":
-		return s.applyDependencyRule(ctx, content, rule, filePath)
-	default:
-		return []models.Finding{}, nil
-	}
-}
-
-// getEnabledRules returns enabled rules for this scanner
-func (s *FrontendScanner) getEnabledRules() []models.Rule {
-	var enabled []models.Rule
-	for _, r := range s.rules {
-		if r.Enabled && r.Scanner == "frontend" {
-			enabled = append(enabled, r)
-		}
-	}
-	return enabled
-}
-
-// isExcluded checks if a path should be excluded
-func (s *FrontendScanner) isExcluded(path string) bool {
-	// Common excluded directories
-	excludedDirs := []string{"node_modules", "vendor", "dist", "build", ".git", "coverage"}
-	pathLower := strings.ToLower(path)
-	for _, dir := range excludedDirs {
-		if strings.Contains(pathLower, dir) {
-			return true
-		}
-	}
-	return false
 }

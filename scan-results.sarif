@@ -1,0 +1,263 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema.json",
+  "runs": [
+    {
+      "results": [
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "D:\\AI\\security_findings_golang\\test_samples\\vulnerable.js"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Use of innerHTML can lead to XSS if unsanitized input is used"
+          },
+          "ruleId": "FE-001"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "D:\\AI\\security_findings_golang\\test_samples\\vulnerable.js"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "eval() can execute arbitrary code and is a security risk"
+          },
+          "ruleId": "FE-002"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "D:\\AI\\security_findings_golang\\test_samples\\vulnerable.js"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Hardcoded password detected in source code"
+          },
+          "ruleId": "FE-004"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "D:\\AI\\security_findings_golang\\test_samples\\vulnerable.js"
+                },
+                "region": {
+                  "startLine": 18
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Use of innerHTML can lead to XSS if unsanitized input is used"
+          },
+          "ruleId": "FE-001"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "D:\\AI\\security_findings_golang\\test_samples\\vulnerable.js"
+                },
+                "region": {
+                  "startLine": 20
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "document.write() can lead to XSS vulnerabilities"
+          },
+          "ruleId": "FE-002B"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "D:\\AI\\security_findings_golang\\test_samples\\vulnerable.js"
+                },
+                "region": {
+                  "startLine": 21
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "document.write() can lead to XSS vulnerabilities"
+          },
+          "ruleId": "FE-002B"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "D:\\AI\\security_findings_golang\\test_samples\\vulnerable.js"
+                },
+                "region": {
+                  "startLine": 25
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Cookie set without Secure or HttpOnly flags"
+          },
+          "ruleId": "FE-003"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "D:\\AI\\security_findings_golang\\test_samples\\vulnerable.js"
+                },
+                "region": {
+                  "startLine": 39
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Passing a string to setTimeout evaluates it like eval()"
+          },
+          "ruleId": "FE-006"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "D:\\AI\\security_findings_golang\\test_samples\\vulnerable.js"
+                },
+                "region": {
+                  "startLine": 45
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Use of outerHTML can lead to XSS if unsanitized input is used"
+          },
+          "ruleId": "FE-001B"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "D:\\AI\\security_findings_golang\\test_samples\\vulnerable.js"
+                },
+                "region": {
+                  "startLine": 48
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "jQuery html() can lead to XSS if unsanitized input is used"
+          },
+          "ruleId": "FE-001C"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "D:\\AI\\security_findings_golang\\test_samples\\vulnerable.js"
+                },
+                "region": {
+                  "startLine": 55
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "document.write() can lead to XSS vulnerabilities"
+          },
+          "ruleId": "FE-002B"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "D:\\AI\\security_findings_golang\\test_samples\\vulnerable.js"
+                },
+                "region": {
+                  "startLine": 58
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "javascript: URIs can lead to XSS vulnerabilities"
+          },
+          "ruleId": "FE-007"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "D:\\AI\\security_findings_golang\\test_samples\\vulnerable.js"
+                },
+                "region": {
+                  "startLine": 62
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Use of innerHTML can lead to XSS if unsanitized input is used"
+          },
+          "ruleId": "FE-001"
+        }
+      ],
+      "tool": {
+        "driver": {
+          "name": "SecScan",
+          "version": "1.0.0"
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}

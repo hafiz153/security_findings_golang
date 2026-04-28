@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SecScan Report</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        h1 { color: #333; }
+        .summary { background: #f5f5f5; padding: 15px; border-radius: 5px; }
+        .finding { border: 1px solid #ddd; padding: 10px; margin: 10px 0; }
+        .high { border-left: 4px solid #d32f2f; }
+        .medium { border-left: 4px solid #f57c00; }
+        .low { border-left: 4px solid #0288d1; }
+        .critical { border-left: 4px solid #b71c1c; }
+    </style>
+</head>
+<body>
+    <h1>SecScan Security Report</h1>
+    <div class="summary">
+        <h2>Summary</h2>
+        <p><strong>Scan ID:</strong> scan-1777396626</p>
+        <p><strong>Total Findings:</strong> 1</p>
+        <p><strong>High:</strong> 1</p>
+    </div>
+    <h2>Findings</h2>
+    <div class="finding high">
+        <h3>XSS via innerHTML</h3>
+        <p><strong>Severity:</strong> high</p>
+        <p><strong>Location:</strong> test.js:10</p>
+        <p>Use of innerHTML can lead to XSS</p>
+    </div>
+</body>
+</html>

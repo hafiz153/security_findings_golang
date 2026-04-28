@@ -3,8 +3,13 @@ package main
 import (
 	"context"
 	"fmt"
+	"os"
+	"os/signal"
+	"syscall"
 
 	"github.com/spf13/cobra"
+
+	"secscan/internal/api/fiber"
 )
 
 // newServeCommand creates the serve command
@@ -21,13 +26,26 @@ func newServeCommand() *cobra.Command {
 			fmt.Printf("Starting SecScan API server on port %d...\n", port)
 			fmt.Printf("Auth enabled: %v\n", authEnabled)
 
-			// Placeholder - would start the REST API server
-			// server := api.NewServer(...)
-			// return server.Start(context.Background(), addr)
+			// Create and start Fiber server
+			server := fiber.NewServer(port, authEnabled)
 
-			// Keep process running (placeholder)
-			<-context.Background().Done()
-			return nil
+			// Start server in goroutine
+			errChan := make(chan error, 1)
+			go func() {
+				errChan <- server.Start(context.Background())
+			}()
+
+			// Wait for interrupt signal
+			ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+			defer stop()
+
+			select {
+			case <-ctx.Done():
+				fmt.Println("\nShutting down server...")
+				return server.Shutdown()
+			case err := <-errChan:
+				return err
+			}
 		},
 	}
 

@@ -58,6 +58,7 @@ type ScanTarget struct {
 	CommitHash string `bson:"commit_hash,omitempty" json:"commit_hash,omitempty"`
 	MongoURI   string `bson:"mongo_uri,omitempty" json:"mongo_uri,omitempty"`
 	ConfigPath string `bson:"config_path,omitempty" json:"config_path,omitempty"`
+	URL        string `bson:"url,omitempty" json:"url,omitempty"`
 }
 
 // ScanConfig holds scan configuration

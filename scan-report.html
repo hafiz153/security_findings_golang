@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SecScan Report</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        h1 { color: #333; }
+        .summary { background: #f5f5f5; padding: 15px; border-radius: 5px; }
+        .finding { border: 1px solid #ddd; padding: 10px; margin: 10px 0; }
+        .high { border-left: 4px solid #d32f2f; }
+        .medium { border-left: 4px solid #f57c00; }
+        .low { border-left: 4px solid #0288d1; }
+        .critical { border-left: 4px solid #b71c1c; }
+    </style>
+</head>
+<body>
+    <h1>SecScan Security Report</h1>
+    <div class="summary">
+        <h2>Summary</h2>
+        <p><strong>Scan ID:</strong> scan-1777397038</p>
+        <p><strong>Total Findings:</strong> 7</p>
+        <p><strong>High:</strong> 0</p>
+    </div>
+    <h2>Findings</h2>
+    <div class="finding medium">
+        <h3>Missing Security Header: Content-Security-Policy</h3>
+        <p><strong>Severity:</strong> medium</p>
+        <p><strong>Location:</strong> https://zaynaxhealth.com:0</p>
+        <p>Missing Content-Security-Policy - mitigates XSS attacks</p>
+    </div>
+    <div class="finding medium">
+        <h3>Missing Security Header: Referrer-Policy</h3>
+        <p><strong>Severity:</strong> medium</p>
+        <p><strong>Location:</strong> https://zaynaxhealth.com:0</p>
+        <p>Missing Referrer-Policy header</p>
+    </div>
+    <div class="finding medium">
+        <h3>Missing Security Header: Strict-Transport-Security</h3>
+        <p><strong>Severity:</strong> medium</p>
+        <p><strong>Location:</strong> https://zaynaxhealth.com:0</p>
+        <p>Missing HSTS header - forces HTTPS connections</p>
+    </div>
+    <div class="finding medium">
+        <h3>Missing Security Header: X-Content-Type-Options</h3>
+        <p><strong>Severity:</strong> medium</p>
+        <p><strong>Location:</strong> https://zaynaxhealth.com:0</p>
+        <p>Missing X-Content-Type-Options - prevents MIME sniffing</p>
+    </div>
+    <div class="finding medium">
+        <h3>Missing Security Header: X-Frame-Options</h3>
+        <p><strong>Severity:</strong> medium</p>
+        <p><strong>Location:</strong> https://zaynaxhealth.com:0</p>
+        <p>Missing X-Frame-Options - protects against clickjacking</p>
+    </div>
+    <div class="finding medium">
+        <h3>Missing Security Header: X-XSS-Protection</h3>
+        <p><strong>Severity:</strong> medium</p>
+        <p><strong>Location:</strong> https://zaynaxhealth.com:0</p>
+        <p>Missing X-XSS-Protection header</p>
+    </div>
+    <div class="finding low">
+        <h3>Server Header Reveals Technology</h3>
+        <p><strong>Severity:</strong> low</p>
+        <p><strong>Location:</strong> https://zaynaxhealth.com:0</p>
+        <p>Server header reveals: cloudflare</p>
+    </div>
+</body>
+</html>

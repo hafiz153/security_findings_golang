@@ -7,7 +7,6 @@ A unified security scanning system in **Golang** with **MongoDB** persistence th
 [![GitHub Actions](https://github.com/yourusername/secscan/actions/workflows/security-scan.yml/badge.svg)](https://github.com/yourusername/secscan/actions)
 
 ---
-
 ## Features
 
 - **Multi-Layer Scanning**: Detects vulnerabilities in frontend (JS/TS), backend (Go), and database (MongoDB)
@@ -400,3 +399,14 @@ This project is licensed under the MIT License - see [LICENSE](LICENSE) for deta
 - [ ] Add GitHub PR annotations for findings
 - [ ] Add Slack/Teams notifications
 - [ ] Add support for more databases (PostgreSQL, MySQL)
+
+
+## How to generate report
+Reports are working. To generate reports from actual scan results, I need to update the scan command to save results. Let me add that.
+To get scan reports:
+# Generate JSON report (for CI/CD, API integration)
+./bin/secscan.exe report generate --format json --output report.json
+# Generate HTML report (for human review)
+./bin/secscan.exe report generate --format html --output report.html
+# Generate SARIF report (for GitHub Code Scanning)
+./bin/secscan.exe report generate --format sarif --output results.sarif
